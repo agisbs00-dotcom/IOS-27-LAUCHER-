@@ -9,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Download project
         uses: actions/checkout@v4
@@ -24,11 +25,26 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f | head -n 1)
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager tidak ditemukan"
+            exit 1
+          fi
+
+          yes | "$SDKMANAGER" --licenses || true
+
+          "$SDKMANAGER" --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Extract project
-        run: unzip -q iOS27Launcher_CloudBuild_v2.zip -d project
+        run: |
+          unzip -q iOS27Launcher_CloudBuild_v2.zip -d project
 
       - name: Compile APK
         run: gradle -p project --no-daemon assembleDebug
@@ -38,3 +54,5 @@ jobs:
         with:
           name: iOS27Launcher-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          
