@@ -44,7 +44,7 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip -q iOS27Launcher_CloudBuild_v2.zip -d project
+          unzip -q iOS27Launcher_CloudBuild_v3.zip -d project
 
       - name: Compile APK
         run: gradle -p project --no-daemon assembleDebug
