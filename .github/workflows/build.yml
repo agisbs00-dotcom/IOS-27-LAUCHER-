@@ -47,7 +47,27 @@ jobs:
           unzip -q iOS27Launcher_CloudBuild_v3.zip -d project
 
       - name: Compile APK
-        run: gradle -p project --no-daemon assembleDebug
+        run: |
+          ROOT=$(find project -type f \( \
+            -name settings.gradle \
+            -o -name settings.gradle.kts \
+            \) -print -quit | xargs -r dirname)
+
+          if [ -z "$ROOT" ]; then
+            ROOT=$(find project -type f \( \
+              -name build.gradle \
+              -o -name build.gradle.kts \
+              \) -print -quit | xargs -r dirname)
+          fi
+
+          if [ -z "$ROOT" ]; then
+            echo "File Gradle tidak ditemukan!"
+            find project -maxdepth 5 -type f
+            exit 1
+          fi
+
+          echo "Folder proyek ditemukan: $ROOT"
+          gradle -p "$ROOT" --no-daemon assembleDebug
 
       - name: Save APK
         uses: actions/upload-artifact@v4
